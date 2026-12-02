@@ -1,0 +1,16 @@
+{
+  "fft_vs_direct": 3.197834031824023e-16,
+  "blur_adjoint": 2.0783096094289062e-16,
+  "gradient_adjoint": 1.0878948276827025e-15,
+  "tikhonov_normal_residual": 3.7118403231600723e-16,
+  "tv_fixed": {
+    "relative_image_error": 8.344627277795636e-08,
+    "objective_gap": 1.79851029902256e-11,
+    "iterations": 275
+  },
+  "tv_adaptive": {
+    "relative_image_error": 8.324517499981357e-08,
+    "objective_gap": 2.8311974292760667e-11,
+    "iterations": 239
+  }
+}

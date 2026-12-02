@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+scratch/
+results/arrays/
+results_reproduction/
+*.aux
+*.log
+*.out

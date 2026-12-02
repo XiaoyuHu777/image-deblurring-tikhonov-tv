@@ -1,0 +1,208 @@
+{
+  "counts": {
+    "validation_reconstructions": 40,
+    "test_reconstructions": 60,
+    "repeat_reconstructions": 60
+  },
+  "held_out": [
+    {
+      "group": "original_three",
+      "sigma": 0.01,
+      "n_images": 3,
+      "mean_delta_psnr_db": 0.5732448465755553,
+      "median_delta_psnr_db": 0.6593232061993,
+      "tv_psnr_wins": 3,
+      "mean_delta_ssim": 0.03491905574140197,
+      "median_delta_ssim": 0.03392911863439385,
+      "tv_ssim_wins": 3,
+      "mean_psnr_by_method": {
+        "observed": 26.85016767576512,
+        "tikhonov": 28.66454284896969,
+        "tv": 29.237787695545244
+      }
+    },
+    {
+      "group": "additional_twelve",
+      "sigma": 0.01,
+      "n_images": 12,
+      "mean_delta_psnr_db": 0.643567946228492,
+      "median_delta_psnr_db": 0.03203632899494835,
+      "tv_psnr_wins": 6,
+      "mean_delta_ssim": 0.025883643427003843,
+      "median_delta_ssim": 0.019633075555930135,
+      "tv_ssim_wins": 10,
+      "mean_psnr_by_method": {
+        "observed": 28.638363812945574,
+        "tikhonov": 30.800207158818715,
+        "tv": 31.443775105047205
+      }
+    },
+    {
+      "group": "all_fifteen",
+      "sigma": 0.01,
+      "n_images": 15,
+      "mean_delta_psnr_db": 0.6295033262979046,
+      "median_delta_psnr_db": 0.15720234955978185,
+      "tv_psnr_wins": 9,
+      "mean_delta_ssim": 0.02769072588988347,
+      "median_delta_ssim": 0.019661535547849107,
+      "tv_ssim_wins": 13,
+      "mean_psnr_by_method": {
+        "observed": 28.280724585509482,
+        "tikhonov": 30.37307429684891,
+        "tv": 31.002577623146813
+      }
+    },
+    {
+      "group": "original_three",
+      "sigma": 0.05,
+      "n_images": 3,
+      "mean_delta_psnr_db": 0.9446209537355207,
+      "median_delta_psnr_db": 0.17140914740221547,
+      "tv_psnr_wins": 3,
+      "mean_delta_ssim": 0.09524556711752574,
+      "median_delta_ssim": 0.08605866096390091,
+      "tv_ssim_wins": 3,
+      "mean_psnr_by_method": {
+        "observed": 22.60856752210217,
+        "tikhonov": 25.87344200181701,
+        "tv": 26.818062955552534
+      }
+    },
+    {
+      "group": "additional_twelve",
+      "sigma": 0.05,
+      "n_images": 12,
+      "mean_delta_psnr_db": 0.8179899212308731,
+      "median_delta_psnr_db": -0.25204567652061094,
+      "tv_psnr_wins": 5,
+      "mean_delta_ssim": 0.06078578476379643,
+      "median_delta_ssim": 0.04254290883016504,
+      "tv_ssim_wins": 9,
+      "mean_psnr_by_method": {
+        "observed": 23.6491338210323,
+        "tikhonov": 27.496848498658455,
+        "tv": 28.314838419889327
+      }
+    },
+    {
+      "group": "all_fifteen",
+      "sigma": 0.05,
+      "n_images": 15,
+      "mean_delta_psnr_db": 0.8433161277318025,
+      "median_delta_psnr_db": 0.15417641152458827,
+      "tv_psnr_wins": 8,
+      "mean_delta_ssim": 0.0676777412345423,
+      "median_delta_ssim": 0.0451395471729531,
+      "tv_ssim_wins": 12,
+      "mean_psnr_by_method": {
+        "observed": 23.441020561246273,
+        "tikhonov": 27.17216719929017,
+        "tv": 28.01548332702197
+      }
+    }
+  ],
+  "noise_repeats": [
+    {
+      "image": "moon",
+      "n_draws": 10,
+      "mean_delta_psnr_db": 2.4861374809428165,
+      "sd_delta_psnr_db": 0.07572865968988322,
+      "min_delta_psnr_db": 2.352761881024662,
+      "max_delta_psnr_db": 2.6184745506608564,
+      "tv_psnr_wins": 10
+    },
+    {
+      "image": "page",
+      "n_draws": 10,
+      "mean_delta_psnr_db": 0.14303181012306537,
+      "sd_delta_psnr_db": 0.01849263273168162,
+      "min_delta_psnr_db": 0.11519294857386697,
+      "max_delta_psnr_db": 0.16982306993643448,
+      "tv_psnr_wins": 10
+    },
+    {
+      "image": "astronaut",
+      "n_draws": 10,
+      "mean_delta_psnr_db": 0.08593814419367973,
+      "sd_delta_psnr_db": 0.03320825103441788,
+      "min_delta_psnr_db": 0.04371086720196615,
+      "max_delta_psnr_db": 0.15893645574602644,
+      "tv_psnr_wins": 10
+    }
+  ],
+  "original_regions_50_percent": [
+    {
+      "image": "moon",
+      "sigma": 0.05,
+      "fraction": 0.5,
+      "region": "lowest_gradient",
+      "n_pixels": 32768,
+      "sse_tikhonov": 14.650644560701886,
+      "sse_tv": 2.4056142960097495,
+      "sse_drop": 12.245030264692137,
+      "whole_image_drop": 16.97728934854178,
+      "share_of_drop": 0.7212594433247314
+    },
+    {
+      "image": "moon",
+      "sigma": 0.05,
+      "fraction": 0.5,
+      "region": "remaining",
+      "n_pixels": 32768,
+      "sse_tikhonov": 24.045846119796025,
+      "sse_tv": 19.31358703594638,
+      "sse_drop": 4.7322590838496446,
+      "whole_image_drop": 16.97728934854178,
+      "share_of_drop": 0.2787405566752686
+    },
+    {
+      "image": "page",
+      "sigma": 0.05,
+      "fraction": 0.5,
+      "region": "lowest_gradient",
+      "n_pixels": 32768,
+      "sse_tikhonov": 39.84967634935818,
+      "sse_tv": 15.010948348778832,
+      "sse_drop": 24.838728000579344,
+      "whole_image_drop": 17.626345865457566,
+      "share_of_drop": 1.4091819251803017
+    },
+    {
+      "image": "page",
+      "sigma": 0.05,
+      "fraction": 0.5,
+      "region": "remaining",
+      "n_pixels": 32768,
+      "sse_tikhonov": 465.52640199019794,
+      "sse_tv": 472.73878412531974,
+      "sse_drop": -7.2123821351218,
+      "whole_image_drop": 17.626345865457566,
+      "share_of_drop": -0.40918192518030294
+    },
+    {
+      "image": "astronaut",
+      "sigma": 0.05,
+      "fraction": 0.5,
+      "region": "lowest_gradient",
+      "n_pixels": 32768,
+      "sse_tikhonov": 47.58484921818677,
+      "sse_tv": 21.55253738823422,
+      "sse_drop": 26.032311829952548,
+      "whole_image_drop": 9.634481411507336,
+      "share_of_drop": 2.7019940895687227
+    },
+    {
+      "image": "astronaut",
+      "sigma": 0.05,
+      "fraction": 0.5,
+      "region": "remaining",
+      "n_pixels": 32768,
+      "sse_tikhonov": 201.37019428770304,
+      "sse_tv": 217.76802470614828,
+      "sse_drop": -16.39783041844524,
+      "whole_image_drop": 9.634481411507336,
+      "share_of_drop": -1.7019940895687256
+    }
+  ]
+}

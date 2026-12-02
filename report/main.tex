@@ -1,0 +1,121 @@
+\documentclass[letterpaper]{article}
+\usepackage{spconf,amsmath,graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{url}
+\urlstyle{same}
+\makeatletter
+\setlength{\@dblfptop}{0pt}
+\setlength{\@dblfpsep}{24pt}
+\setlength{\@dblfpbot}{0pt plus 1fil}
+\makeatother
+\graphicspath{{../results/figures/}}
+\input{numbers}
+\title{Where Total Variation Improves Image Deblurring}
+\name{Xiaoyu Hu}
+\address{EN.520.658 Computational Imaging\\Individual extension of the course group project}
+\begin{document}
+\ninept
+\maketitle
+
+\begin{abstract}
+I compare quadratic-gradient Tikhonov and anisotropic total variation (TV) for image deblurring under a known Gaussian blur. I reproduce the original three-image result and evaluate the same frozen settings on 12 additional images. On the original high-noise Moon image, the lowest-gradient half of the pixels accounts for \MoonShare{} of the net reduction in squared error. Moon's PSNR advantage persists across ten new noise draws, with a mean gain of \MoonRepeatMean{} dB. Across all 15 test images, TV improves mean PSNR at both noise levels, but at the higher level it improves PSNR on only \AllHighWins{} images. Local error maps and paired scores expose differences that the overall means obscure.
+\end{abstract}
+
+\section{Research question}
+Blur suppresses high-frequency content, so direct inversion can amplify noise. Quadratic-gradient regularization smooths intensity transitions. TV penalizes the magnitude of local differences and can preserve sharp jumps while flattening fine texture~\cite{beck}. The original study found a 2.51 dB TV advantage on Moon under strong noise and gains below 0.2 dB on Page and Astronaut. I ask where Moon's gain comes from, whether it survives changes in the noise draw, and how often TV helps on additional images.
+
+\section{Controlled comparison}
+\subsection{Data and observations}
+I use $256\times256$ grayscale images with intensities in $[0,1]$ from scikit-image~\cite{skimage}. I convert color inputs to luminance and resize by bilinear interpolation with antialiasing. The observation is
+\begin{equation}
+y=Ax_{\rm ref}+e,\qquad e\sim\mathcal{N}(0,\sigma^2 I),\quad
+\sigma\in\{0.01,0.05\}.
+\end{equation}
+The operator $A$ convolves periodically with a normalized $9\times9$ Gaussian kernel of standard deviation 1.5 pixels. For each image, noise level, and seed, the solvers share the same unclipped observation. I clip observations and estimates to $[0,1]$ for display and scoring. PSNR uses a peak of 1. SSIM uses a $7\times7$ window~\cite{ssim}.
+
+\subsection{Solvers}
+The periodic forward differences $D$ contain horizontal and vertical components. The objectives are
+\begin{align}
+\min_x\; &\tfrac12\|Ax-y\|_2^2+\lambda_{\rm T}\|Dx\|_2^2,\\
+\min_x\; &\tfrac12\|Ax-y\|_2^2+\lambda_{\rm TV}\|Dx\|_1.
+\end{align}
+The Tikhonov solution divides $\overline{H}\widehat y$ by $|H|^2+2\lambda_{\rm T}L$ in the Fourier domain. Here $H$ is the blur response and $L$ is the symbol of $D^\top D$. Differentiating the squared penalty gives the factor of two. For TV, I split $z=Dx$ and use scaled ADMM~\cite{boyd}. The image update solves
+\begin{equation}
+(A^\top A+\rho D^\top D)x^{k+1}=A^\top y+\rho D^\top(z^k-u^k)
+\end{equation}
+by FFT. The gradient update soft-thresholds $Dx^{k+1}+u^k$ componentwise at $\lambda_{\rm TV}/\rho$. The dual update adds $Dx^{k+1}-z^{k+1}$ to $u$. I start with $\rho=0.03$. Every 25 iterations I compare the primal and dual residuals, each divided by its tolerance. A ratio more than five times the other doubles or halves $\rho$ and rescales $u$. The run stops when both residuals meet tolerances based on $10^{-6}$ absolute and $10^{-3}$ relative terms, with a 5,000 iteration cap.
+
+\subsection{Checks and parameter selection}
+Direct spatial convolution, adjoint tests for $A$ and $D$, and the Tikhonov normal equation agree with the numerical implementation to relative error below $10^{-12}$. On a separate $6\times6$ problem, the TV output agrees with an independent dense quadratic program to relative image error below $10^{-7}$ in fixed and adaptive modes. The reference uses auxiliary variables $t\geq |Dx|$ and minimizes the least-squares term plus $\lambda_{\rm TV}\sum t$.
+
+I choose weights by mean validation PSNR on Camera and Coins. The 40 validation runs cover five logarithmically spaced weights for each method and noise level. The selected weights for low and high noise are $0.01$ and $0.1$ for Tikhonov, and $5.62\times10^{-4}$ and $1.78\times10^{-2}$ for TV. All optima are interior. I freeze the settings before 60 test reconstructions on 15 images. The original test images are Moon, Page, and Astronaut. The other 12 are curated scikit-image examples distinct from the tuning images. The repository records the full manifest and seeds.
+
+\section{Results}
+\subsection{Differences across test images}
+I compare scores on each shared observation and then aggregate across images. Table~\ref{tab:scores} shows positive mean PSNR gains at both noise levels. In the 12 added images under high noise, the mean is positive but the median is negative, with wins on \NewHighWins{} images. Clock and Horse account for most of the positive mean among the added images (Fig.~\ref{fig:images}). Clock already contains motion blur, and the experiment measures recovery toward that supplied image after imposing the additional Gaussian blur. Horse is a binary silhouette before resizing. Across all 15 images, TV improves SSIM on \AllLowSSIMWins{} images at low noise and \AllHighSSIMWins{} at high noise.
+
+\begin{table}[t]
+\centering
+\caption{Paired PSNR difference in dB, TV minus Tikhonov. Wins count images with positive differences.}
+\label{tab:scores}
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabular}{lrrrr}
+\hline
+Test group & $\sigma$ & Mean & Median & Wins\\ \hline
+Original & .01 & \OriginalLowMean & \OriginalLowMedian & \OriginalLowWins\\
+Original & .05 & \OriginalHighMean & \OriginalHighMedian & \OriginalHighWins\\
+Added & .01 & \NewLowMean & \NewLowMedian & \NewLowWins\\
+Added & .05 & \NewHighMean & \NewHighMedian & \NewHighWins\\
+All & .01 & \AllLowMean & \AllLowMedian & \AllLowWins\\
+All & .05 & \AllHighMean & \AllHighMedian & \AllHighWins\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.74\textwidth]{held_out_psnr_differences.png}
+\caption{Paired PSNR differences by image. The dashed horizontal line separates the original three images from the 12 added images. The vertical zero line indicates equal PSNR.}
+\label{fig:images}
+\end{figure*}
+
+\subsection{Which parts of Moon improve}
+I compute gradient magnitudes on each clean high-noise case's reference and rank its pixels. The lowest-gradient half has 32,768 pixels. Both methods share the same mask. On region $R$, I compute
+\begin{equation}
+\Delta_R=\sum_{i\in R}\left[(x_{{\rm T},i}-x_{{\rm ref},i})^2
+ -(x_{{\rm TV},i}-x_{{\rm ref},i})^2\right]
+\end{equation}
+with the same clipping as in PSNR. The regional sums add to the whole-image reduction. Their ratio to the full reduction gives a contribution to the net change in squared error.
+
+Moon's lowest-gradient half contributes \MoonFlatDrop{} of the \MoonTotalDrop{} total reduction, or \MoonShare{} (Fig.~\ref{fig:moon}). On Page and Astronaut, the lower-gradient half also improves, but error increases in the remaining half. Their gains and losses offset. This helps explain their smaller overall PSNR gains. An Astronaut detail comparison also shows flattened textures and staircase artifacts.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.90\textwidth]{moon_regions.png}
+\caption{Moon at $\sigma=0.05$. The middle panel marks the lowest-gradient half of the reference in blue. In the signed error map, blue indicates lower squared error under TV and red indicates higher error. The display scale clips extreme values only.}
+\label{fig:moon}
+\end{figure*}
+
+\subsection{Repeatability across noise draws}
+At $\sigma=0.05$, I generate ten new paired noise draws for each original image with frozen weights, giving 60 additional reconstructions. TV has higher PSNR on all ten draws for each image. The mean gains and sample standard deviations are $\MoonRepeatMean\pm\MoonRepeatSD$ dB for Moon, $\PageRepeatMean\pm\PageRepeatSD$ dB for Page, and $\AstronautRepeatMean\pm\AstronautRepeatSD$ dB for Astronaut. Figure~\ref{fig:repeats} shows the per-draw scores. Gains differ more across the three images than across noise draws on the same image.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.85\textwidth]{paired_noise_draws.png}
+\caption{Each dot is one shared noise draw at $\sigma=0.05$. Diamonds indicate per-image means. The right panel uses a narrower horizontal scale to show differences on Page and Astronaut.}
+\label{fig:repeats}
+\end{figure*}
+
+\section{Discussion and conclusion}
+The high-noise Moon result is repeatable. Its lowest-gradient half accounts for most of the squared-error reduction. The wider image set shows that a positive mean can coexist with little or negative PSNR improvement on many images. Results apply to a curated image set, one known Gaussian blur, periodic boundaries, and known noise levels. Gradient rank gives a reference-based pixel partition rather than a physical segmentation. The repeat experiment measures noise sensitivity on three images. Broader claims would require a defined target image population and additional blur models.
+
+\section{Acknowledgments}
+This study builds on the course group project with Haoran Xu and Qiyue Tu. A teammate suggested the regional error analysis.
+
+\begin{thebibliography}{4}
+\bibitem{beck} A. Beck and M. Teboulle, Fast gradient-based algorithms for constrained total variation image denoising and deblurring problems, \emph{IEEE Trans. Image Process.}, 18(11), 2419--2434, 2009.
+\bibitem{boyd} S. Boyd et al., Distributed optimization and statistical learning via the alternating direction method of multipliers, \emph{Found. Trends Mach. Learn.}, 3(1), 1--122, 2011.
+\bibitem{ssim} Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli, Image quality assessment: from error visibility to structural similarity, \emph{IEEE Trans. Image Process.}, 13(4), 600--612, 2004.
+\bibitem{skimage} Scikit-image contributors, \emph{Example images and datasets}, \url{https://scikit-image.org/docs/0.25.x/api/skimage.data.html}.
+\end{thebibliography}
+\end{document}
